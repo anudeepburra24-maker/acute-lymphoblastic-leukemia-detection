@@ -1,0 +1,14 @@
+Acute Lymphoblastic Leukemia CNN - Test Set Classification Report
+==================================================================
+              precision    recall  f1-score   support
+
+    Leukemia     0.8297    0.9935    0.9042       461
+      Normal     0.8929    0.2101    0.3401       119
+
+    accuracy                         0.8328       580
+   macro avg     0.8613    0.6018    0.6222       580
+weighted avg     0.8427    0.8328    0.7885       580
+
+Confusion Matrix (rows=true, cols=pred, order=['Leukemia', 'Normal']):
+[[458   3]
+ [ 94  25]]

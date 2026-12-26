@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Model Analytics & About{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-1">Model Analytics &amp; Project Details</h2>
+  <p class="text-muted mb-0">Genuine evaluation metrics computed on unseen, patient-independent C-NMC 2019 test images</p>
+</div>
+
+{% if metrics and metrics.get('test_accuracy') is not none %}
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="card-medical stat-card">
+        <div class="small text-muted fw-medium">Training Accuracy</div>
+        <div class="stat-value text-primary">{{ (metrics.train_accuracy * 100) | round(2) if metrics.train_accuracy is not none else 'N/A' }}%</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card-medical stat-card teal">
+        <div class="small text-muted fw-medium">Best Validation Accuracy</div>
+        <div class="stat-value" style="color: var(--teal);">{{ (metrics.best_val_accuracy * 100) | round(2) if metrics.best_val_accuracy is not none else 'N/A' }}%</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card-medical stat-card success">
+        <div class="small text-muted fw-medium">Unseen Test Accuracy</div>
+        <div class="stat-value text-success">{{ (metrics.test_accuracy * 100) | round(2) }}%</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card-medical stat-card">
+        <div class="small text-muted fw-medium">Test F1-Score (ALL)</div>
+        <div class="stat-value text-dark">{{ (metrics.f1_score * 100) | round(2) }}%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card-medical p-4 h-100">
+        <h6 class="fw-bold mb-3">Training vs Validation Accuracy</h6>
+        <img src="{{ url_for('serve_model_result', filename='accuracy_curve.png') }}" alt="Accuracy Curve" class="eval-img">
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card-medical p-4 h-100">
+        <h6 class="fw-bold mb-3">Training vs Validation Loss</h6>
+        <img src="{{ url_for('serve_model_result', filename='loss_curve.png') }}" alt="Loss Curve" class="eval-img">
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-5">
+      <div class="card-medical p-4 h-100">
+        <h6 class="fw-bold mb-3">Confusion Matrix (Unseen Test Set)</h6>
+        <img src="{{ url_for('serve_model_result', filename='confusion_matrix.png') }}" alt="Confusion Matrix" class="eval-img">
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card-medical p-4 h-100">
+        <h6 class="fw-bold mb-3">Detailed Evaluation Report</h6>
+        <div class="row g-3 mb-3 small">
+          <div class="col-4">
+            <div class="p-3 rounded-3 bg-light">
+              <div class="text-muted">Precision (ALL)</div>
+              <div class="fw-bold fs-5">{{ (metrics.precision * 100) | round(2) }}%</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3 bg-light">
+              <div class="text-muted">Recall (ALL)</div>
+              <div class="fw-bold fs-5">{{ (metrics.recall * 100) | round(2) }}%</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3 bg-light">
+              <div class="text-muted">Weighted F1</div>
+              <div class="fw-bold fs-5">{{ (metrics.f1_weighted * 100) | round(2) }}%</div>
+            </div>
+          </div>
+        </div>
+        <pre class="bg-dark text-light p-3 rounded-3 small mb-0 overflow-auto">{{ metrics.classification_report }}</pre>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-info shadow-sm mb-4">
+    <i class="bi bi-info-circle me-2"></i>
+    No evaluation metrics found yet. Run <code>python -m model.train</code> to generate genuine training curves, confusion matrix, and test metrics.
+  </div>
+{% endif %}
+
+<div class="card-medical p-4">
+  <h5 class="fw-bold mb-3">Dataset &amp; Architecture Summary</h5>
+  <div class="row g-4 small text-muted">
+    <div class="col-md-6">
+      <h6 class="text-dark fw-semibold">Dataset Citation</h6>
+      <p>
+        Mourya, S., Kant, S., Kumar, P., Gupta, A., &amp; Gupta, R. (2019).
+        <em>ALL Challenge dataset of ISBI 2019 (C-NMC 2019)</em>.
+        The Cancer Imaging Archive. DOI: <code>10.7937/tcia.2019.dc64i46r</code>.
+      </p>
+      {% if summary and summary.get('image_counts') %}
+        <p class="mb-1"><strong>Patient-Independent Split:</strong> {{ summary.split_methodology }}</p>
+        <p class="mb-0">
+          <strong>Images:</strong>
+          Train ({{ summary.image_counts.train.Normal }} Normal / {{ summary.image_counts.train.Leukemia }} Leukemia),
+          Val ({{ summary.image_counts.validation.Normal }} Normal / {{ summary.image_counts.validation.Leukemia }} Leukemia),
+          Test ({{ summary.image_counts.test.Normal }} Normal / {{ summary.image_counts.test.Leukemia }} Leukemia).
+        </p>
+      {% endif %}
+    </div>
+    <div class="col-md-6">
+      <h6 class="text-dark fw-semibold">CNN Architecture</h6>
+      <ul class="mb-0">
+        <li>Input: 128 &times; 128 &times; 3 RGB normalized to [0, 1]</li>
+        <li>Training-only Augmentation: Flip, Rotation, Zoom, Contrast</li>
+        <li>3 Convolutional Blocks (32, 64, 128 filters) with BatchNorm, ReLU, MaxPooling, Dropout</li>
+        <li>GlobalAveragePooling2D &rarr; Dense(128, ReLU) &rarr; Dropout(0.4) &rarr; Sigmoid(1)</li>
+        <li>Loss: Binary Cross-Entropy &bull; Optimizer: Adam &bull; Class-weighted training</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

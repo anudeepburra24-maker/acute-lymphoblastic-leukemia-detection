@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero-section mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="hero-badge d-inline-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-cpu"></i> Convolutional Neural Network &bull; C-NMC 2019 Dataset
+      </span>
+      <h1 class="display-5 fw-bold mb-3">
+        Deep Learning-Based Detection of Acute Lymphoblastic Leukemia Using CNN
+      </h1>
+      <p class="lead opacity-90 mb-4">
+        An AI-powered research web application that analyzes microscopic blood cell images to classify
+        <strong>Normal Cells</strong> and <strong>Leukemia-Affected Cells (ALL)</strong> with transparent
+        model evaluation metrics and real-time inference confidence scores.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        {% if current_user %}
+          <a href="{{ url_for('upload') }}" class="btn btn-light btn-lg fw-semibold text-primary px-4">
+            <i class="bi bi-cloud-arrow-up me-2"></i>Analyze Cell Image
+          </a>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-lg px-4">
+            Open Dashboard
+          </a>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-light btn-lg fw-semibold text-primary px-4">
+            <i class="bi bi-person-plus me-2"></i>Create Free Account
+          </a>
+          <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4">
+            Sign In
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="bg-white text-dark rounded-4 p-4 shadow">
+        <h6 class="text-uppercase text-muted small fw-bold mb-3">Verified Model Snapshot</h6>
+        {% if metrics and metrics.get('test_accuracy') is not none %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <span class="text-muted">Test Accuracy</span>
+            <span class="fw-bold text-primary fs-5">{{ (metrics.test_accuracy * 100) | round(2) }}%</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <span class="text-muted">Precision (ALL)</span>
+            <span class="fw-semibold">{{ (metrics.precision * 100) | round(2) }}%</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <span class="text-muted">Recall (ALL)</span>
+            <span class="fw-semibold">{{ (metrics.recall * 100) | round(2) }}%</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-2">
+            <span class="text-muted">F1-Score (ALL)</span>
+            <span class="fw-semibold text-success">{{ (metrics.f1_score * 100) | round(2) }}%</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">
+            Model training metrics will appear here automatically once <code>python -m model.train</code> finishes.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer-box mb-5">
+  <i class="bi bi-info-circle-fill me-2"></i>
+  <strong>Educational &amp; Research Notice:</strong> This application is a research prototype developed using the
+  publicly available C-NMC 2019 dataset. It is <strong>not</strong> a certified clinical diagnostic device and must
+  not be used as a substitute for professional medical evaluation.
+</div>
+
+<div class="row g-4 mb-5">
+  <div class="col-md-6">
+    <div class="card-medical p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+          <i class="bi bi-heart-pulse-fill"></i>
+        </div>
+        <h4 class="fw-bold mb-0">About Acute Lymphoblastic Leukemia</h4>
+      </div>
+      <p class="text-muted mb-3">
+        Acute Lymphoblastic Leukemia (ALL) is a rapidly progressing blood and bone marrow cancer characterized
+        by the overproduction of immature white blood cells called <strong>lymphoblasts</strong>. Early screening
+        through microscopic examination of peripheral blood smears plays a critical role in timely treatment.
+      </p>
+      <p class="text-muted mb-0">
+        Deep learning Convolutional Neural Networks (CNNs) can assist hematology researchers by learning subtle
+        morphological features—such as nuclear-to-cytoplasmic ratio, chromatin texture, and irregular cell
+        boundaries—directly from stained microscopic cell images.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card-medical p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="stat-icon bg-info bg-opacity-10 text-info">
+          <i class="bi bi-database-check"></i>
+        </div>
+        <h4 class="fw-bold mb-0">Leakage-Free Dataset &amp; Pipeline</h4>
+      </div>
+      <p class="text-muted mb-3">
+        This project uses genuine microscopic white blood cell images from the <strong>ISBI 2019 C-NMC Challenge</strong>
+        dataset (Mourya et al., 2019, DOI: <code>10.7937/tcia.2019.dc64i46r</code>).
+      </p>
+      {% if summary and summary.get('total_extracted_images') %}
+        <ul class="list-unstyled small text-muted mb-0">
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>{{ summary.total_extracted_images }}</strong> verified microscopic cell images extracted</li>
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Patient-level split across <strong>{{ summary.patient_counts.train + summary.patient_counts.validation + summary.patient_counts.test }}</strong> unique subjects</li>
+          <li><i class="bi bi-check-circle-fill text-success me-2"></i>Zero patient overlap verified between train, validation, and test sets</li>
+        </ul>
+      {% else %}
+        <p class="small text-muted mb-0">Dataset summary will populate after extraction completes.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<section class="mb-4">
+  <h3 class="fw-bold text-center mb-4">How the System Works</h3>
+  <div class="row g-4">
+    <div class="col-md-3">
+      <div class="card-medical p-4 text-center h-100">
+        <div class="step-circle mx-auto">1</div>
+        <h6 class="fw-bold">Upload Image</h6>
+        <p class="small text-muted mb-0">Upload a JPG, JPEG, or PNG microscopic blood cell image via drag-and-drop.</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card-medical p-4 text-center h-100">
+        <div class="step-circle mx-auto">2</div>
+        <h6 class="fw-bold">Preprocess</h6>
+        <p class="small text-muted mb-0">Validated image is converted to RGB, resized to 128&times;128, and normalized to [0, 1].</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card-medical p-4 text-center h-100">
+        <div class="step-circle mx-auto">3</div>
+        <h6 class="fw-bold">CNN Inference</h6>
+        <p class="small text-muted mb-0">Our trained TensorFlow/Keras CNN computes class probabilities via a sigmoid layer.</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card-medical p-4 text-center h-100">
+        <div class="step-circle mx-auto">4</div>
+        <h6 class="fw-bold">Results &amp; History</h6>
+        <p class="small text-muted mb-0">View predicted class, confidence score, timestamp, and manage private prediction history.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

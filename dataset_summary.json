@@ -1,0 +1,98 @@
+{
+  "dataset_name": "C-NMC 2019 (ISBI 2019 ALL Challenge)",
+  "source_url": "https://huggingface.co/datasets/dwb2023/cnmc-leukemia-2019",
+  "citation": "Mourya, S., Kant, S., Kumar, P., Gupta, A., & Gupta, R. (2019). ALL Challenge dataset of ISBI 2019 (C-NMC 2019). The Cancer Imaging Archive.",
+  "doi": "10.7937/tcia.2019.dc64i46r",
+  "license": "MIT (Hugging Face repository metadata)",
+  "shards_used": [
+    "data/train-00000-of-00013.parquet",
+    "data/train-00005-of-00013.parquet",
+    "data/train-00010-of-00013.parquet",
+    "data/train-00001-of-00013.parquet",
+    "data/train-00002-of-00013.parquet",
+    "data/train-00003-of-00013.parquet"
+  ],
+  "total_shards_available": 13,
+  "split_methodology": "Stratified patient-level split by subject_id (70% train / 15% validation / 15% test per class). Zero patient overlap verified across all splits.",
+  "random_seed": 42,
+  "extracted_image_size": [
+    224,
+    224
+  ],
+  "image_counts": {
+    "train": {
+      "Normal": 603,
+      "Leukemia": 2661
+    },
+    "validation": {
+      "Normal": 162,
+      "Leukemia": 565
+    },
+    "test": {
+      "Normal": 119,
+      "Leukemia": 461
+    }
+  },
+  "total_extracted_images": 4571,
+  "corrupted_skipped": 350,
+  "duplicates_skipped": 0,
+  "patient_counts": {
+    "train": 26,
+    "validation": 5,
+    "test": 5
+  },
+  "patients_by_split": {
+    "train": [
+      "11",
+      "14",
+      "19",
+      "20",
+      "28",
+      "3",
+      "32",
+      "33",
+      "34",
+      "35",
+      "37",
+      "38",
+      "4",
+      "43",
+      "44",
+      "47",
+      "48",
+      "5",
+      "52",
+      "67",
+      "68",
+      "H11",
+      "H12",
+      "H16",
+      "H19",
+      "H24"
+    ],
+    "validation": [
+      "17",
+      "22",
+      "26",
+      "50",
+      "H15"
+    ],
+    "test": [
+      "1",
+      "15",
+      "45",
+      "49",
+      "H17"
+    ]
+  },
+  "patients_per_class_total": {
+    "Leukemia": 29,
+    "Normal": 7
+  },
+  "fold_distribution_in_shards": {
+    "0": 3281,
+    "1": 820,
+    "2": 820
+  },
+  "patient_leakage_check": "PASSED (0 overlapping subject_ids between train, validation, and test)"
+}

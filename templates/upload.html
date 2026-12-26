@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Analyze Cell Image{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-1">Analyze Blood Cell Image</h2>
+  <p class="text-muted mb-0">Upload a microscopic white blood cell image (JPG, JPEG, or PNG) for CNN classification</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card-medical p-4">
+      <form id="uploadForm" method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="file" id="imageInput" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="d-none" required>
+
+        <div id="dropZone" class="drop-zone">
+          <i class="bi bi-cloud-arrow-up display-4 text-primary d-block mb-3"></i>
+          <h5 class="fw-bold mb-1">Drag &amp; drop your microscopic cell image here</h5>
+          <p class="text-muted small mb-3">or click to browse from your computer</p>
+          <span class="badge bg-light text-dark border px-3 py-2">JPG, JPEG, PNG &bull; Max 10 MB</span>
+        </div>
+
+        <div id="previewContainer" class="d-none text-center p-3 bg-light rounded-4 border">
+          <img id="previewImage" src="#" alt="Preview" class="preview-img mb-3">
+          <div class="fw-semibold" id="previewName"></div>
+          <div class="small text-muted mb-3" id="previewMeta"></div>
+          <button type="button" id="clearFileBtn" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-x-circle me-1"></i>Choose Different Image
+          </button>
+        </div>
+
+        <div id="uploadError" class="alert alert-danger mt-3 d-none"></div>
+
+        <div class="d-flex justify-content-end mt-4">
+          <button type="submit" id="predictBtn" class="btn btn-medical btn-lg px-4" disabled>
+            <i class="bi bi-cpu me-2"></i>Run CNN Prediction
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card-medical p-4 mb-3">
+      <h6 class="fw-bold mb-3"><i class="bi bi-check2-square text-primary me-2"></i>Upload Guidelines</h6>
+      <ul class="list-unstyled small text-muted mb-0">
+        <li class="mb-2"><i class="bi bi-dot text-primary fs-5 align-middle"></i>Accepted formats: <strong>JPG, JPEG, PNG</strong></li>
+        <li class="mb-2"><i class="bi bi-dot text-primary fs-5 align-middle"></i>Maximum file size: <strong>10 MB</strong></li>
+        <li class="mb-2"><i class="bi bi-dot text-primary fs-5 align-middle"></i>Image is automatically validated, converted to RGB, resized to <strong>128&times;128</strong>, and normalized.</li>
+        <li><i class="bi bi-dot text-primary fs-5 align-middle"></i>Uploaded images are stored privately and visible only to your account.</li>
+      </ul>
+    </div>
+    <div class="disclaimer-box">
+      <i class="bi bi-shield-exclamation me-1"></i>
+      Prediction confidence reflects the CNN model's sigmoid output score, <strong>not</strong> confirmed clinical diagnostic certainty.
+    </div>
+  </div>
+</div>
+{% endblock %}

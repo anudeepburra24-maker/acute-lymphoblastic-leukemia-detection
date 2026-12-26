@@ -1,0 +1,33 @@
+# Python virtual environment & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.keras/
+.mplconfig/
+
+# Environment & secrets
+.env
+*.key
+*.pem
+
+# Databases & runtime uploads
+data/app.db
+data/uploads/
+static/uploads/*
+!static/uploads/.gitkeep
+data/predictions.json
+data/users.json
+
+# Large dataset files & raw downloads
+dataset/
+raw_shards/
+
+# Model binaries
+*.keras
+*.h5
+
+# IDE
+.vscode/
+.idea/

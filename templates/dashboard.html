@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Medical AI Dashboard</h2>
+    <p class="text-muted mb-0">Overview of your cell image analyses and verified CNN model performance</p>
+  </div>
+  <a href="{{ url_for('upload') }}" class="btn btn-medical">
+    <i class="bi bi-cloud-arrow-up me-2"></i>New Cell Analysis
+  </a>
+</div>
+
+{% if not model_ready %}
+  <div class="alert alert-warning shadow-sm">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    The trained model file (<code>model/leukemia_cnn.keras</code>) is not yet available. Run <code>python -m model.train</code> to train the CNN before making predictions.
+  </div>
+{% endif %}
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-medical stat-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="small text-muted fw-medium">Total Analyzed</div>
+          <div class="stat-value">{{ total }}</div>
+        </div>
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+          <i class="bi bi-images"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-medical stat-card success">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="small text-muted fw-medium">Normal Cells</div>
+          <div class="stat-value text-success">{{ normal_count }}</div>
+        </div>
+        <div class="stat-icon bg-success bg-opacity-10 text-success">
+          <i class="bi bi-shield-check"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-medical stat-card danger">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="small text-muted fw-medium">Leukemia-Affected</div>
+          <div class="stat-value text-danger">{{ leukemia_count }}</div>
+        </div>
+        <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+          <i class="bi bi-exclamation-octagon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-medical stat-card teal">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="small text-muted fw-medium">Model Test Accuracy</div>
+          <div class="stat-value" style="color: var(--teal);">
+            {% if metrics and metrics.get('test_accuracy') is not none %}
+              {{ (metrics.test_accuracy * 100) | round(1) }}%
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+        </div>
+        <div class="stat-icon bg-info bg-opacity-10 text-info">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="card-medical p-4 h-100">
+      <h6 class="fw-bold mb-3">Prediction Distribution (Your Analyses)</h6>
+      <div style="height: 250px; position: relative;">
+        <canvas id="distChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card-medical p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Verified CNN Evaluation Metrics (Unseen Test Set)</h6>
+        <a href="{{ url_for('about') }}" class="small text-decoration-none">View Full Analytics &rarr;</a>
+      </div>
+      <div style="height: 250px; position: relative;">
+        <canvas id="metricsChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Predictions -->
+<div class="card-medical p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0">Recent Predictions</h6>
+    <a href="{{ url_for('history') }}" class="small text-decoration-none">View All History &rarr;</a>
+  </div>
+  {% if recent %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Image</th>
+            <th>Filename</th>
+            <th>Classification</th>
+            <th>Confidence</th>
+            <th>Date &amp; Time</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in recent %}
+            <tr>
+              <td>
+                <img src="{{ url_for('serve_upload', prediction_id=row.id) }}" alt="Cell thumbnail" class="thumb-img">
+              </td>
+              <td class="text-truncate" style="max-width: 180px;">{{ row.original_filename }}</td>
+              <td>
+                {% if row.class_short == 'Normal' %}
+                  <span class="badge-normal"><i class="bi bi-check-circle me-1"></i>Normal Cell</span>
+                {% else %}
+                  <span class="badge-leukemia"><i class="bi bi-exclamation-circle me-1"></i>Leukemia-Affected</span>
+                {% endif %}
+              </td>
+              <td class="fw-semibold">{{ "%.2f"|format(row.confidence) }}%</td>
+              <td class="small text-muted">{{ row.created_at }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('result', prediction_id=row.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+      No predictions yet. <a href="{{ url_for('upload') }}" class="fw-semibold">Upload a microscopic blood cell image</a> to get started.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  fetch("{{ url_for('api_analytics') }}")
+    .then(r => r.json())
+    .then(data => {
+      const distCtx = document.getElementById("distChart");
+      const n = data.distribution.normal;
+      const l = data.distribution.leukemia;
+      new Chart(distCtx, {
+        type: "doughnut",
+        data: {
+          labels: ["Normal Cell", "Leukemia-Affected"],
+          datasets: [{
+            data: (n + l === 0) ? [1, 1] : [n, l],
+            backgroundColor: (n + l === 0) ? ["#e2e8f0", "#cbd5e1"] : ["#059669", "#dc2626"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom" },
+            tooltip: { enabled: (n + l > 0) }
+          }
+        }
+      });
+
+      const m = data.model_metrics || {};
+      const mCtx = document.getElementById("metricsChart");
+      new Chart(mCtx, {
+        type: "bar",
+        data: {
+          labels: ["Test Accuracy", "Val Accuracy", "Precision (ALL)", "Recall (ALL)", "F1-Score (ALL)"],
+          datasets: [{
+            label: "Score (%)",
+            data: [
+              ((m.test_accuracy || 0) * 100).toFixed(2),
+              ((m.best_val_accuracy || m.val_accuracy || 0) * 100).toFixed(2),
+              ((m.precision || 0) * 100).toFixed(2),
+              ((m.recall || 0) * 100).toFixed(2),
+              ((m.f1_score || 0) * 100).toFixed(2)
+            ],
+            backgroundColor: ["#0d6efd", "#0d9488", "#0284c7", "#6366f1", "#059669"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    });
+</script>
+{% endblock %}

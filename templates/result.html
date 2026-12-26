@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Prediction Result{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">CNN Analysis Result</h2>
+    <p class="text-muted mb-0">Inference completed on {{ pred.created_at }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('upload') }}" class="btn btn-medical">
+      <i class="bi bi-plus-circle me-2"></i>Analyze Another Image
+    </a>
+    <a href="{{ url_for('history') }}" class="btn btn-outline-primary">View History</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card-medical p-4 text-center h-100">
+      <h6 class="text-uppercase text-muted small fw-bold mb-3">Analyzed Cell Image</h6>
+      <img src="{{ url_for('serve_upload', prediction_id=pred.id) }}" alt="Uploaded cell image" class="img-fluid rounded-3 border mb-3" style="max-height: 320px; object-fit: contain;">
+      <div class="small text-muted text-truncate"><strong>File:</strong> {{ pred.original_filename }}</div>
+      <div class="small text-muted"><strong>Timestamp:</strong> {{ pred.created_at }}</div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card-medical p-4 h-100">
+      <h6 class="text-uppercase text-muted small fw-bold mb-3">Classification Output</h6>
+
+      <div class="p-4 rounded-4 mb-4 {% if pred.class_short == 'Normal' %}bg-success bg-opacity-10 border border-success border-opacity-25{% else %}bg-danger bg-opacity-10 border border-danger border-opacity-25{% endif %}">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div>
+            <div class="small text-muted fw-medium mb-1">Predicted Class</div>
+            <h3 class="fw-bold mb-0 {% if pred.class_short == 'Normal' %}text-success{% else %}text-danger{% endif %}">
+              {% if pred.class_short == 'Normal' %}
+                <i class="bi bi-check-circle-fill me-2"></i>
+              {% else %}
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              {% endif %}
+              {{ pred.predicted_class }}
+            </h3>
+          </div>
+          <div class="text-md-end">
+            <div class="small text-muted fw-medium mb-1">Model Confidence</div>
+            <div class="display-6 fw-bold {% if pred.class_short == 'Normal' %}text-success{% else %}text-danger{% endif %}">
+              {{ "%.2f"|format(pred.confidence) }}%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h6 class="fw-bold mb-3">Class Probability Breakdown</h6>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small fw-medium mb-1">
+          <span>Normal Cell Probability</span>
+          <span class="text-success">{{ "%.2f"|format(pred.prob_normal) }}%</span>
+        </div>
+        <div class="progress" style="height: 12px; border-radius: 999px;">
+          <div class="progress-bar bg-success" style="width: {{ pred.prob_normal }}%;"></div>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="d-flex justify-content-between small fw-medium mb-1">
+          <span>Leukemia-Affected Cell (ALL) Probability</span>
+          <span class="text-danger">{{ "%.2f"|format(pred.prob_leukemia) }}%</span>
+        </div>
+        <div class="progress" style="height: 12px; border-radius: 999px;">
+          <div class="progress-bar bg-danger" style="width: {{ pred.prob_leukemia }}%;"></div>
+        </div>
+      </div>
+
+      <div class="disclaimer-box">
+        <i class="bi bi-info-circle-fill me-1"></i>
+        <strong>Research Disclaimer:</strong> Confidence values are raw CNN sigmoid probabilities derived from this
+        educational prototype. They are <strong>not</strong> confirmed medical diagnoses. Always consult a qualified
+        hematologist or pathologist for clinical evaluation.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
